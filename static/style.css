@@ -1,16 +1,17 @@
 :root {
-  --bg-dark: #07070a;
-  --bg-panel: #111115;
-  --accent: #00f0ff;
-  --accent-dim: rgba(0, 240, 255, 0.15);
-  --warning: #ffb000;
-  --danger: #ff2a2a;
-  --text-main: #e2e8f0;
-  --text-muted: #64748b;
-  --border: #334155;
+  --bg-dark: #0f172a;      /* Soft Slate 900 */
+  --bg-panel: #1e293b;     /* Soft Slate 800 */
+  --accent: #38bdf8;       /* Easy Sky Blue 400 */
+  --accent-dim: rgba(56, 189, 248, 0.15);
+  --warning: #fbbf24;      /* Soft Amber 400 */
+  --danger: #f87171;       /* Soft Red 400 */
+  --text-main: #f8fafc;    /* Off-white Slate 50 */
+  --text-muted: #94a3b8;   /* Muted Slate 400 */
+  --border: #334155;       /* Slate 700 */
   --font-mono: 'JetBrains Mono', monospace;
   --font-sans: 'Inter', sans-serif;
 }
+
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
