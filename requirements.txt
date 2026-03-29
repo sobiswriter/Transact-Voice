@@ -1,0 +1,7 @@
+SpeechRecognition
+PyAudio
+deep-translator
+gTTS
+pygame-ce
+google-genai
+python-dotenv
