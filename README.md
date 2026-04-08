@@ -1,5 +1,7 @@
 # TransactVoice Assistant 🎙️🏦
 
+![Project Screenshot](screenshot.png)
+
 TransactVoice is a real-time, multilingual voice assistant built for frontline banking interactions. It creates a seamless communication bridge between bank staff and customers speaking different languages (like Hindi and English). 
 
 The system features an enterprise-grade **Human-in-the-Loop Authority Review** workflow. It captures customer speech, translates it into English, generates an AI draft response, allows the bank teller to review and edit the draft, and finally translates and speaks the approved response back to the customer.
