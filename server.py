@@ -1,8 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, File, UploadFile
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-import os
+import os, io, PyPDF2
 
 from config import SOPS
 from pipeline import (
@@ -111,6 +111,31 @@ async def document_assistant_endpoint(request: DocumentAnalyzeRequest):
         return JSONResponse(status_code=400, content={"error": "Text was empty."})
     analysis = document_analyze(request.text, request.instruction)
     return {"analysis": analysis}
+
+@app.post("/api/extract_text")
+async def extract_text_endpoint(file: UploadFile = File(...)):
+    filename = file.filename.lower()
+    text_content = ""
+    
+    try:
+        if filename.endswith(".txt"):
+            content = await file.read()
+            text_content = content.decode("utf-8")
+        elif filename.endswith(".pdf"):
+            content = await file.read()
+            pdf_reader = PyPDF2.PdfReader(io.BytesIO(content))
+            for page in pdf_reader.pages:
+                text_content += page.extract_text() + "\n"
+        else:
+            return JSONResponse(status_code=400, content={"error": "Unsupported file format. Use .txt or .pdf."})
+            
+        if not text_content.strip():
+            return JSONResponse(status_code=400, content={"error": "Could not extract text from file."})
+            
+        return {"extracted_text": text_content}
+        
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"error": f"Internal process fault: {str(e)}"})
 
 # Mount static asset folders
 app.mount("/audio", StaticFiles(directory="temp_audio"), name="audio")

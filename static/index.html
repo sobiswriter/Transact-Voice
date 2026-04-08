@@ -92,17 +92,29 @@
                                 <div class="info-block glass-panel">
                                     <div class="panel-header">OPERATIONS_MANUAL</div>
                                     <div class="protocol-content">
-                                        <div class="sop-step"><strong>Banking:</strong> Use MIC_STANDBY to initiate audio capture. Verify drafting before Authority Override.</div>
-                                        <div class="sop-step"><strong>Bilingual TTS:</strong> Output is optimized for clarity in high-noise branch environments.</div>
-                                    </div>
-                                </div>
-                                <div class="info-block glass-panel">
-                                    <div class="panel-header">PROJECT_ROADMAP</div>
-                                    <div class="protocol-content">
-                                        <div class="sop-step">Stage 3: Integration of <strong>OpenAI Whisper</strong> for edge-computing STT.</div>
-                                        <div class="sop-step">Stage 4: <strong>OmniVoice</strong> Multi-Dialect synthesis integration.</div>
-                                    </div>
-                                </div>
+                                <div class="sop-step"><strong>1. Audio Capture:</strong> Use <code>MIC_STANDBY</code> to initialize the Web Speech gate. The system supports multi-lingual stream detection.</div>
+                                <div class="sop-step"><strong>2. Real-Time Translation:</strong> Gemini automatically detects input intent and translates contextually to English for staff.</div>
+                                <div class="sop-step"><strong>3. Authority Review (HIL):</strong> The AI drafts a response which MUST be reviewed. Staff can edit the draft directly in the interaction ledger.</div>
+                                <div class="sop-step"><strong>4. Localized Output:</strong> Upon approval, the English draft is translated back to the customer's dialect and played via high-fidelity gTTS.</div>
+                            </div>
+                        </div>
+                        <div class="info-block glass-panel">
+                            <div class="panel-header">PROJECT_ROADMAP // v2.2 - v3.0</div>
+                            <div class="protocol-content">
+                                <div class="sop-step"><strong>Phase 2 (Active):</strong> Multi-Tool Dashboard, persistent local stats, and PDF/Text file analysis integration.</div>
+                                <div class="sop-step"><strong>Phase 3 (Upcoming):</strong> Integration of <strong>OpenAI Whisper</strong> for local, edge-computing STT and <strong>OmniVoice</strong> for human-like TTS.</div>
+                                <div class="sop-step"><strong>Phase 4 (Enterprise):</strong> Role-based access control, multi-department session auditing, and offline processing mode.</div>
+                            </div>
+                        </div>
+                        <div class="info-block glass-panel">
+                            <div class="panel-header">CORE_ENGINE_SPECS</div>
+                            <div class="protocol-content sys-msg">
+                                <p><strong>Model:</strong> Gemini 2.5 Flash Lite (google-genai v0.3+)</p>
+                                <p><strong>Pipeline:</strong> Asynchronous FastAPI + Web Speech API</p>
+                                <p><strong>UI Style:</strong> Ultra-High Density Glassmorphism v2.2</p>
+                                <p><strong>Storage:</strong> LocalBrowser Storage (Stats) + Dynamic gTTS Buffer</p>
+                            </div>
+                        </div>
                             </div>
                         </div>
 
@@ -217,14 +229,20 @@
                     <div class="simple-tool-layout">
                         <div class="tool-controls">
                             <select id="doc-instruction" class="tactical-input">
-                                <option value="Summarize this document in 3 bullet points.">Summarize</option>
-                                <option value="Extract all financial figures from this document.">Extract Figures</option>
-                                <option value="Translate this document to Hindi.">Translate to Hindi</option>
+                                <option value="Summarize this document in 3-5 bullet points.">Summarize</option>
+                                <option value="Extract all key financial figures and metrics from this document.">Extract Metrics</option>
+                                <option value="Identify potential compliance risks in this text.">Compliance Audit</option>
+                                <option value="Translate this entire document to Hindi for branch staff.">Translate to Hindi</option>
                             </select>
+                            <input type="file" id="doc-file-input" style="display: none;" accept=".pdf,.txt">
+                            <button id="doc-upload-btn" class="tactical-btn" style="border-style: dashed;">UPLOAD_FILE [.PDF/.TXT]</button>
                         </div>
                         <div class="tool-body">
                             <div class="input-column">
                                 <label class="row-label">DOCUMENT_INPUT</label>
+                                <div id="pdf-preview-container" class="hidden" style="flex: 1; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 0.5rem; background: #000;">
+                                    <embed id="pdf-viewer" src="" type="application/pdf" width="100%" height="100%">
+                                </div>
                                 <textarea id="doc-input" class="tactical-textarea" placeholder="Paste document content here..."></textarea>
                                 <button id="doc-btn" class="tactical-btn">EXECUTE_ANALYSIS</button>
                             </div>

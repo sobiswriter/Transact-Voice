@@ -487,6 +487,56 @@ document.addEventListener('DOMContentLoaded', () => {
     const docOutput = document.getElementById('doc-output');
     const docBtn = document.getElementById('doc-btn');
     const docInstruction = document.getElementById('doc-instruction');
+    const docUploadBtn = document.getElementById('doc-upload-btn');
+    const docFileInput = document.getElementById('doc-file-input');
+    const pdfPreviewContainer = document.getElementById('pdf-preview-container');
+    const pdfViewer = document.getElementById('pdf-viewer');
+
+    if (docUploadBtn && docFileInput) {
+        docUploadBtn.addEventListener('click', () => docFileInput.click());
+        docFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // PDF Preview Logic
+            if (file.type === 'application/pdf') {
+                const blobUrl = URL.createObjectURL(file);
+                pdfViewer.src = blobUrl;
+                pdfPreviewContainer.classList.remove('hidden');
+                docInput.classList.add('hidden');
+            } else {
+                pdfPreviewContainer.classList.add('hidden');
+                docInput.classList.remove('hidden');
+            }
+
+            docOutput.value = `FILE_DETECTED: ${file.name}\nUPLOADING & EXTRACTING... PLEASE WAIT.`;
+            docUploadBtn.innerText = "PROCESSING...";
+            docUploadBtn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/api/extract_text', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                if (data.error) {
+                    docOutput.value = `ERROR: ${data.error}`;
+                } else {
+                    docInput.value = data.extracted_text || "";
+                    docOutput.value = "PROTOCOL_LOCK: READY FOR ANALYSIS.";
+                    incrementStat(STAT_KEYS.totalDocuments, 'DOC_FILE', file.name);
+                }
+            } catch (err) {
+                docOutput.value = "INTERNAL_SYS_FAULT: Boundary connection lost.";
+            }
+            docUploadBtn.innerText = "UPLOAD_FILE [.PDF/.TXT]";
+            docUploadBtn.disabled = false;
+            docFileInput.value = ""; // Reset
+        });
+    }
 
     if (docBtn) {
         docBtn.addEventListener('click', async () => {
