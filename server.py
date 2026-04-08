@@ -17,7 +17,9 @@ from pipeline import (
 
 app = FastAPI(title="TransactVoice API")
 
-os.makedirs("temp_audio", exist_ok=True)
+# Use /tmp for serverless environments (like Vercel)
+AUDIO_DIR = "/tmp/temp_audio" if os.name != 'nt' else "temp_audio"
+os.makedirs(AUDIO_DIR, exist_ok=True)
 os.makedirs("static", exist_ok=True)
 
 class ChatDraftRequest(BaseModel):
@@ -138,7 +140,7 @@ async def extract_text_endpoint(file: UploadFile = File(...)):
         return JSONResponse(status_code=500, content={"error": f"Internal process fault: {str(e)}"})
 
 # Mount static asset folders
-app.mount("/audio", StaticFiles(directory="temp_audio"), name="audio")
+app.mount("/audio", StaticFiles(directory=AUDIO_DIR), name="audio")
 app.mount("/", StaticFiles(directory="static", html=True), name="static")
 
 if __name__ == "__main__":

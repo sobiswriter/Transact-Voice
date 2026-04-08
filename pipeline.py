@@ -104,9 +104,11 @@ def translate_from_english(english_text: str) -> str:
         print(f"[❌] Translation from English failed: {e}")
         return english_text
 
-def generate_audio_file(text: str, output_dir: str = "temp_audio", lang: str = TARGET_LANGUAGE_TTS) -> str:
+def generate_audio_file(text: str, output_dir: str = None, lang: str = TARGET_LANGUAGE_TTS) -> str:
     """Converts the text back to speech using gTTS and returns the file path."""
     if not text: return ""
+    if output_dir is None:
+        output_dir = "/tmp/temp_audio" if os.name != 'nt' else "temp_audio"
     try:
         if not os.path.exists(output_dir):
             os.makedirs(output_dir)
