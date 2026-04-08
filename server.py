@@ -10,7 +10,9 @@ from pipeline import (
     generate_response,
     translate_from_english,
     generate_audio_file,
-    summarize_session
+    summarize_session,
+    translate_instant,
+    document_analyze
 )
 
 app = FastAPI(title="TransactVoice API")
@@ -26,6 +28,19 @@ class ChatApproveRequest(BaseModel):
 
 class EndSessionRequest(BaseModel):
     history: str
+
+class TranslateInstantRequest(BaseModel):
+    text: str
+    source_lang: str
+    target_lang: str
+
+class TTSRequest(BaseModel):
+    text: str
+    lang: str
+
+class DocumentAnalyzeRequest(BaseModel):
+    text: str
+    instruction: str
 
 @app.post("/api/draft_response")
 async def draft_response_endpoint(request: ChatDraftRequest):
@@ -74,6 +89,28 @@ async def approve_response_endpoint(request: ChatApproveRequest):
 async def end_session_endpoint(request: EndSessionRequest):
     summary_markdown = summarize_session(request.history)
     return {"summary": summary_markdown}
+
+@app.post("/api/translate_instant")
+async def translate_instant_endpoint(request: TranslateInstantRequest):
+    if not request.text.strip():
+        return JSONResponse(status_code=400, content={"error": "Text was empty."})
+    translated = translate_instant(request.text, request.source_lang, request.target_lang)
+    return {"translated_text": translated}
+
+@app.post("/api/generate_tts")
+async def generate_tts_endpoint(request: TTSRequest):
+    if not request.text.strip():
+        return JSONResponse(status_code=400, content={"error": "Text was empty."})
+    audio_filepath = generate_audio_file(request.text, lang=request.lang)
+    filename = os.path.basename(audio_filepath) if audio_filepath else ""
+    return {"audio_url": f"/audio/{filename}" if filename else None}
+
+@app.post("/api/document_assistant")
+async def document_assistant_endpoint(request: DocumentAnalyzeRequest):
+    if not request.text.strip():
+        return JSONResponse(status_code=400, content={"error": "Text was empty."})
+    analysis = document_analyze(request.text, request.instruction)
+    return {"analysis": analysis}
 
 # Mount static asset folders
 app.mount("/audio", StaticFiles(directory="temp_audio"), name="audio")

@@ -104,7 +104,7 @@ def translate_from_english(english_text: str) -> str:
         print(f"[❌] Translation from English failed: {e}")
         return english_text
 
-def generate_audio_file(text: str, output_dir: str = "temp_audio") -> str:
+def generate_audio_file(text: str, output_dir: str = "temp_audio", lang: str = TARGET_LANGUAGE_TTS) -> str:
     """Converts the text back to speech using gTTS and returns the file path."""
     if not text: return ""
     try:
@@ -112,7 +112,7 @@ def generate_audio_file(text: str, output_dir: str = "temp_audio") -> str:
             os.makedirs(output_dir)
         unique_filename = f"{uuid.uuid4().hex}.mp3"
         filepath = os.path.join(output_dir, unique_filename)
-        tts = gTTS(text=text, lang=TARGET_LANGUAGE_TTS, slow=False)
+        tts = gTTS(text=text, lang=lang, slow=False)
         tts.save(filepath)
         return filepath
     except Exception as e:
@@ -134,3 +134,33 @@ def summarize_session(history_text: str) -> str:
     except Exception as e:
         print(f"[❌] Summarization failed: {e}")
         return "Summarization currently unavailable."
+
+def translate_instant(text: str, source_lang: str, target_lang: str) -> str:
+    """Translates text between arbitrary languages instantly without banking strictness."""
+    if not text or not client: return ""
+    try:
+        prompt = f"Translate the following text from {source_lang} to {target_lang}. Provide only the translation, no other text:\n\n{text}"
+        response = client.models.generate_content(
+            model='gemini-2.5-flash-lite',
+            contents=prompt,
+            config=types.GenerateContentConfig(temperature=0.1)
+        )
+        return response.text.replace("*", "").strip()
+    except Exception as e:
+        print(f"[❌] Instant Translation failed: {e}")
+        return ""
+
+def document_analyze(text: str, instruction: str) -> str:
+    """Analyzes a document text and performs the given instruction."""
+    if not text or not client: return ""
+    try:
+        prompt = f"Task: {instruction}\n\nDocument Text:\n{text}"
+        response = client.models.generate_content(
+            model='gemini-2.5-flash',
+            contents=prompt,
+            config=types.GenerateContentConfig(temperature=0.2)
+        )
+        return response.text.strip()
+    except Exception as e:
+        print(f"[❌] Document Analysis failed: {e}")
+        return ""

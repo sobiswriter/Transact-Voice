@@ -5,57 +5,242 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TransactVoice Ops</title>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.2">
 </head>
 <body>
-    <!-- Top Global Header -->
-    <header class="ops-header">
-        <div class="logo">
-            <span class="blinking-dot"></span>
-            <h1>TRANSACT_VOICE <span>// OP_CENTER</span></h1>
-        </div>
-        <div class="header-controls">
-            <span class="sys-status">SYS_ONLINE [GEMINI-2.5-FLASH]</span>
-            <button id="end-session-btn" class="tactical-btn danger">TERMINATE_SESSION</button>
-        </div>
-    </header>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <span class="blinking-dot"></span>
+                <h1>T_VOICE <span>// OP</span></h1>
+            </div>
+            <ul class="nav-links">
+                <li data-target="view-home" class="active">🏠 Home</li>
+                <li data-target="view-banking">🏦 Banking Assistant</li>
+                <li data-target="view-translator">🗣️ Instant Translator</li>
+                <li data-target="view-broadcast">📢 Broadcast TTS</li>
+                <li data-target="view-document">📖 Document Assistant</li>
+            </ul>
+        </nav>
 
-    <div class="app-layout">
-        <!-- LEFT PANEL: The Ledger Feed -->
-        <main class="ledger-panel">
-            
-            <div class="ledger-controls">
-                <button id="mic-btn" class="ops-mic-btn">
-                    <span>MIC_STANDBY</span>
-                </button>
-                
-                <div class="progress-tracker">
-                    <div class="track-step" id="stage-listen">[1_INPUT]</div>
-                    <div class="track-step" id="stage-draft">[2_ANALYSIS]</div>
-                    <div class="track-step" id="stage-review">[3_AUTH_REQ]</div>
-                    <div class="track-step" id="stage-speak">[4_OUTPUT]</div>
+        <div class="main-content">
+            <!-- Top Global Header -->
+            <header class="ops-header">
+                <div class="header-title" id="current-view-title">Command Center</div>
+                <div class="header-controls">
+                    <span class="sys-status">SYS_ONLINE [GEMINI-2.5-FLASH]</span>
                 </div>
-                
-                <div class="status-feed" id="status-text">SYSTEM READY. AWAITING AUDIO STREAM.</div>
-            </div>
+            </header>
 
-            <div class="ledger-feed" id="dialogue-feed">
-                <!-- Data rows injected by JS -->
-            </div>
-            
-            <audio id="tts-audio" style="display: none;"></audio>
-        </main>
+            <div class="views-container">
+                <!-- HOME VIEW -->
+                <section id="view-home" class="tool-view active">
+                    <div class="home-grid">
+                        <div class="home-main-col">
+                            <!-- Hero Section -->
+                            <div class="hero-banner glass-panel neon-border">
+                                <div class="hero-text">
+                                    <h2>NETWORK_TRANS_GLOBAL // v2.1</h2>
+                                    <p>Multilingual Banking Operations Hub • Operational Status: <span style="color:var(--accent);">NOMINAL</span></p>
+                                </div>
+                                <div class="sys-health-bar">
+                                    <div class="health-node">
+                                        <span class="node-label">GEMINI_LATENCY</span>
+                                        <span class="node-value" id="health-latency">-- ms</span>
+                                    </div>
+                                    <div class="health-node">
+                                        <span class="node-label">SYS_UPTIME</span>
+                                        <span class="node-value" id="health-uptime">--:--:--</span>
+                                    </div>
+                                </div>
+                            </div>
 
-        <!-- RIGHT PANEL: Protocol Guidance -->
-        <aside class="guidance-panel">
-            <div class="panel-header">PROTOCOL_OVERRIDE // SOPS</div>
-            <div class="protocol-content" id="sop-content">
-                <p class="sys-msg">NO ACTIVE INTENT DETECTED.</p>
+                            <!-- Interactive Stat Cards -->
+                            <div class="stats-dashboard">
+                                <div class="stat-card" data-history="queries">
+                                    <h3>Total Queries</h3>
+                                    <div class="stat-value" id="stat-total-queries">0</div>
+                                    <span class="stat-sub">ACCESS_HISTORY //</span>
+                                </div>
+                                <div class="stat-card" data-history="translations">
+                                    <h3>Voice Translations</h3>
+                                    <div class="stat-value" id="stat-total-translations">0</div>
+                                    <span class="stat-sub">ACCESS_HISTORY //</span>
+                                </div>
+                                <div class="stat-card" data-history="broadcasts">
+                                    <h3>Broadcasts Made</h3>
+                                    <div class="stat-value" id="stat-total-broadcasts">0</div>
+                                    <span class="stat-sub">ACCESS_HISTORY //</span>
+                                </div>
+                                <div class="stat-card" data-history="documents">
+                                    <h3>Documents Analyzed</h3>
+                                    <div class="stat-value" id="stat-total-documents">0</div>
+                                    <span class="stat-sub">ACCESS_HISTORY //</span>
+                                </div>
+                            </div>
+
+                            <div id="home-history-panel" class="history-panel hidden glass-panel">
+                                <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center;">
+                                    <span id="history-title">SYSTEM_LOG // HISTORY</span>
+                                    <button id="close-history-btn" class="tactical-btn" style="padding: 0.2rem 0.6rem;">CLOSE</button>
+                                </div>
+                                <div id="history-list" class="history-list"></div>
+                            </div>
+
+                            <div class="home-info-section">
+                                <div class="info-block glass-panel">
+                                    <div class="panel-header">OPERATIONS_MANUAL</div>
+                                    <div class="protocol-content">
+                                        <div class="sop-step"><strong>Banking:</strong> Use MIC_STANDBY to initiate audio capture. Verify drafting before Authority Override.</div>
+                                        <div class="sop-step"><strong>Bilingual TTS:</strong> Output is optimized for clarity in high-noise branch environments.</div>
+                                    </div>
+                                </div>
+                                <div class="info-block glass-panel">
+                                    <div class="panel-header">PROJECT_ROADMAP</div>
+                                    <div class="protocol-content">
+                                        <div class="sop-step">Stage 3: Integration of <strong>OpenAI Whisper</strong> for edge-computing STT.</div>
+                                        <div class="sop-step">Stage 4: <strong>OmniVoice</strong> Multi-Dialect synthesis integration.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sidebar column: Live Log -->
+                        <div class="live-log-panel">
+                            <div class="panel-header" style="border:none;">REAL_TIME_ACTIVITY</div>
+                            <div class="log-terminal" id="live-activity-log">
+                                <!-- Logs will stream here -->
+                                <div class="log-entry"><span class="time">--:--:--</span> <span class="tool">SYS</span> <span class="msg">Awaiting system input...</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- BANKING ASSISTANT VIEW -->
+                <section id="view-banking" class="tool-view hidden">
+                    <div class="tool-header-controls">
+                        <button id="end-session-btn" class="tactical-btn danger">TERMINATE_SESSION</button>
+                    </div>
+                    <div class="app-layout">
+                        <!-- LEFT PANEL: The Ledger Feed -->
+                        <main class="ledger-panel">
+                            <div class="ledger-controls">
+                                <button id="mic-btn" class="ops-mic-btn">
+                                    <span>MIC_STANDBY</span>
+                                </button>
+                                <div class="progress-tracker">
+                                    <div class="track-step" id="stage-listen">[1_INPUT]</div>
+                                    <div class="track-step" id="stage-draft">[2_ANALYSIS]</div>
+                                    <div class="track-step" id="stage-review">[3_AUTH_REQ]</div>
+                                    <div class="track-step" id="stage-speak">[4_OUTPUT]</div>
+                                </div>
+                                <div class="status-feed" id="status-text">SYSTEM READY. AWAITING AUDIO STREAM.</div>
+                            </div>
+
+                            <div class="ledger-feed" id="dialogue-feed">
+                                <!-- Data rows injected by JS -->
+                            </div>
+                            <audio id="tts-audio" style="display: none;"></audio>
+                        </main>
+
+                        <!-- RIGHT PANEL: Protocol Guidance -->
+                        <aside class="guidance-panel">
+                            <div class="panel-header">PROTOCOL_OVERRIDE // SOPS</div>
+                            <div class="protocol-content" id="sop-content">
+                                <p class="sys-msg">NO ACTIVE INTENT DETECTED.</p>
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+
+                <!-- INSTANT TRANSLATOR VIEW -->
+                <section id="view-translator" class="tool-view hidden">
+                    <div class="simple-tool-layout">
+                        <div class="tool-controls">
+                            <select id="trans-source-lang" class="tactical-input">
+                                <option value="Hindi">Hindi</option>
+                                <option value="English">English</option>
+                                <option value="Spanish">Spanish</option>
+                            </select>
+                            <span>➜</span>
+                            <select id="trans-target-lang" class="tactical-input">
+                                <option value="English">English</option>
+                                <option value="Hindi">Hindi</option>
+                                <option value="Spanish">Spanish</option>
+                            </select>
+                        </div>
+                        <div class="tool-body">
+                            <div class="input-column">
+                                <label class="row-label">INPUT_SOURCE</label>
+                                <textarea id="trans-input" class="tactical-textarea" placeholder="Enter text to translate instantly..."></textarea>
+                                <button id="trans-btn" class="tactical-btn">TRANSLATE_SYSTEM</button>
+                            </div>
+                            <div class="output-column">
+                                <label class="row-label">OUTPUT_DESTINATION</label>
+                                <textarea id="trans-output" class="tactical-textarea" readonly placeholder="Translation will appear here..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- BROADCAST TTS VIEW -->
+                <section id="view-broadcast" class="tool-view hidden">
+                    <div class="simple-tool-layout">
+                         <div class="tool-controls">
+                            <select id="tts-lang" class="tactical-input">
+                                <option value="en">English (en)</option>
+                                <option value="hi">Hindi (hi)</option>
+                                <option value="es">Spanish (es)</option>
+                                <option value="fr">French (fr)</option>
+                            </select>
+                        </div>
+                        <div class="tool-body">
+                            <div class="input-column">
+                                <label class="row-label">ANNOUNCEMENT_CONTENT</label>
+                                <textarea id="tts-input" class="tactical-textarea" placeholder="Enter announcement text to broadcast..."></textarea>
+                                <button id="tts-btn" class="tactical-btn">INITIATE_BROADCAST</button>
+                            </div>
+                            <div class="output-column">
+                                <label class="row-label">SYSTEM_LOG</label>
+                                <div class="protocol-content" style="border: 1px solid var(--border); border-radius: 4px; height: 100%; background: var(--bg-dark); padding: 1rem; color: var(--text-muted);">
+                                    Awaiting transmission request...
+                                </div>
+                            </div>
+                        </div>
+                        <audio id="broadcast-audio" style="display: none;"></audio>
+                    </div>
+                </section>
+
+                <!-- DOCUMENT ASSISTANT VIEW -->
+                <section id="view-document" class="tool-view hidden">
+                    <div class="simple-tool-layout">
+                        <div class="tool-controls">
+                            <select id="doc-instruction" class="tactical-input">
+                                <option value="Summarize this document in 3 bullet points.">Summarize</option>
+                                <option value="Extract all financial figures from this document.">Extract Figures</option>
+                                <option value="Translate this document to Hindi.">Translate to Hindi</option>
+                            </select>
+                        </div>
+                        <div class="tool-body">
+                            <div class="input-column">
+                                <label class="row-label">DOCUMENT_INPUT</label>
+                                <textarea id="doc-input" class="tactical-textarea" placeholder="Paste document content here..."></textarea>
+                                <button id="doc-btn" class="tactical-btn">EXECUTE_ANALYSIS</button>
+                            </div>
+                            <div class="output-column">
+                                <label class="row-label">ANALYSIS_REPORT</label>
+                                <textarea id="doc-output" class="tactical-textarea" readonly placeholder="Gemini analysis results will appear here..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
             </div>
-        </aside>
+        </div>
     </div>
 
-    <!-- Summary Modal -->
+    <!-- Summary Modal (For Banking assistant) -->
     <div class="ops-modal hidden" id="summary-modal">
         <div class="modal-window">
             <div class="modal-header">SESSION_AUDIT_LOG_GENERATED</div>
@@ -68,6 +253,6 @@
         </div>
     </div>
     
-    <script src="script.js"></script>
+    <script src="script.js?v=2.2"></script></script>
 </body>
 </html>
