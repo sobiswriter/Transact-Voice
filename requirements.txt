@@ -3,3 +3,6 @@ deep-translator
 gTTS
 google-genai
 python-dotenv
+PyPDF2
+fastapi
+python-multipart
